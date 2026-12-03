@@ -58,7 +58,7 @@ Syncthing 启动后，你可以在手机上的浏览器中打开 `http://127.0.0
 
 ### 权限说明
 
-服务通过 `/system/bin/setpriv` 切换到 Android 的 `shell` 用户，并在生成配置和启动 Syncthing 前核对 UID/GID 均为 `2000`。如果工具缺失或降权失败，服务会停止启动，错误原因写入 `syncthing.log`。
+服务通过模块自带的 `run-as-shell` 切换到 Android 的 `shell` 用户，并在生成配置和启动 Syncthing 前核对 UID/GID 均为 `2000`。如果工具缺失或降权失败，服务会停止启动，错误原因写入 `syncthing.log`。
 
 ### DNS 说明
 

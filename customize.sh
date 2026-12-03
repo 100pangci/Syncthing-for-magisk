@@ -13,8 +13,8 @@ ui_print "- It can only access internal storage (/sdcard) and SD cards."
 ui_print " "
 
 # --- Architecture detection ---
-# The zip ships one binary per Android ABI. Install the matching one and
-# discard the rest, so service.sh always finds it at bin/syncthing.
+# The zip ships Syncthing and its launcher for each Android ABI.
+# Stage the matching pair and discard the other architectures.
 ABI=$(getprop ro.product.cpu.abi)
 ABILIST=$(getprop ro.product.cpu.abilist)
 ARCH=
@@ -31,15 +31,18 @@ if [ -z "$ARCH" ]; then
 fi
 ui_print "- Detected architecture: $ARCH"
 
-if [ ! -f "$MODPATH/bin/$ARCH/syncthing" ]; then
-  abort "! Syncthing binary missing for architecture $ARCH"
-fi
-mkdir -p "$MODPATH/bin"
-mv -f "$MODPATH/bin/$ARCH/syncthing" "$MODPATH/bin/syncthing" \
-  || abort "! Cannot stage the Syncthing binary"
+for binary in syncthing run-as-shell; do
+  if [ ! -f "$MODPATH/bin/$ARCH/$binary" ]; then
+    abort "! $binary missing for architecture $ARCH"
+  fi
+done
+for binary in syncthing run-as-shell; do
+  mv -f "$MODPATH/bin/$ARCH/$binary" "$MODPATH/bin/$binary" \
+    || abort "! Cannot stage $binary"
+  set_perm "$MODPATH/bin/$binary" 0 0 0755
+done
 rm -rf "$MODPATH/bin/arm64-v8a" "$MODPATH/bin/armeabi-v7a" \
        "$MODPATH/bin/x86_64" "$MODPATH/bin/x86"
-set_perm "$MODPATH/bin/syncthing" 0 0 0755
 chmod 0711 "$MODPATH" "$MODPATH/bin"
 ui_print "- Syncthing binary installed for $ARCH"
 

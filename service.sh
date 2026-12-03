@@ -4,6 +4,7 @@
 MODDIR=${MODDIR:-${0%/*}}
 DATA_DIR=/data/local/syncthing-for-magisk
 SYNCTHING_BIN="$MODDIR/bin/syncthing"
+SHELL_LAUNCHER="$MODDIR/bin/run-as-shell"
 SYNCTHING_HOME="$DATA_DIR/config"
 LOG_FILE="$SYNCTHING_HOME/syncthing.log"
 STOP_FLAG="$DATA_DIR/syncthing.stop"
@@ -24,15 +25,8 @@ chmod 0770 "$SYNCTHING_HOME"
 # Legacy installs may contain root-owned files from older versions
 chown -R 2000:2000 "$SYNCTHING_HOME" 2>/dev/null
 
-# Check the effective identity in the same process that execs the command.
 run_as_shell() {
-  /system/bin/setpriv --reuid 2000 --regid 2000 --clear-groups /system/bin/sh -c '
-    if [ "$(/system/bin/id -u)" != 2000 ] || [ "$(/system/bin/id -g)" != 2000 ]; then
-      echo "Incorrect Syncthing execution identity; expected UID/GID 2000" >&2
-      exit 1
-    fi
-    exec "$@"
-  ' sh "$@"
+  HOME="$SYNCTHING_HOME" "$SHELL_LAUNCHER" "$@"
 }
 
 # Rotate the log if it grew beyond 1 MB, keeping the last 256 KB
@@ -52,7 +46,7 @@ echo "Module directory: $MODDIR"
 echo "Config directory: $SYNCTHING_HOME"
 
 if ! run_as_shell /system/bin/id -u >/dev/null; then
-  echo "Cannot start Syncthing: /system/bin/setpriv must switch to UID/GID 2000."
+  echo "Cannot start Syncthing: the bundled launcher could not switch to UID/GID 2000."
   exit 1
 fi
 
@@ -75,7 +69,7 @@ rm -f "$STOP_FLAG"
 # Syncthing v2's generate subcommand creates the identity and initial config.
 if [ ! -f "$SYNCTHING_HOME/config.xml" ]; then
   echo "No config found. Generating a fresh configuration as user 'shell'..."
-  run_as_shell env HOME="$SYNCTHING_HOME" "$SYNCTHING_BIN" generate --home="$SYNCTHING_HOME"
+  run_as_shell "$SYNCTHING_BIN" generate --home="$SYNCTHING_HOME"
   echo "Config generation exit status: $?"
 fi
 
@@ -111,7 +105,7 @@ while :; do
   # stdout, which is already redirected to the module log above. The service
   # supervisor owns retries, so --no-restart makes Syncthing's monitor return
   # after a child failure instead of retrying internally.
-  run_as_shell env HOME="$SYNCTHING_HOME" "$SYNCTHING_BIN" serve --no-browser --no-restart --no-upgrade --home="$SYNCTHING_HOME" --log-file=-
+  run_as_shell "$SYNCTHING_BIN" serve --no-browser --no-restart --no-upgrade --home="$SYNCTHING_HOME" --log-file=-
   echo "Syncthing exited with status $? at $(date)"
   sleep 5
 done

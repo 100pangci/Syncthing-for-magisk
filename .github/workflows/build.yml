@@ -114,6 +114,37 @@ jobs:
             rm -rf "syncthing-${st}-${TAG}" "$tarball"
           done
 
+      - name: Test shell launcher credentials
+        run: |
+          set -euo pipefail
+          test_dir=$(mktemp -d)
+          trap 'sudo rm -rf "$test_dir"' EXIT
+          cc -std=c11 -Wall -Wextra -Werror native/run-as-shell.c -o "$test_dir/run-as-shell"
+          install -D -m 0755 /usr/bin/id "$test_dir/private/id"
+          sudo chown root:root "$test_dir/private"
+          sudo chmod 0700 "$test_dir/private"
+          test "$(sudo "$test_dir/run-as-shell" "$test_dir/private/id" -u)" = 2000
+          test "$(sudo "$test_dir/run-as-shell" "$test_dir/private/id" -G)" = 2000
+          if "$test_dir/run-as-shell" /usr/bin/id; then
+            echo "A failed credential switch must prevent execution"
+            exit 1
+          fi
+
+      - name: Build shell launcher (all Android ABIs)
+        run: |
+          set -euo pipefail
+          toolchain="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          declare -A TARGETS=(
+            [arm64-v8a]="aarch64-linux-android"
+            [armeabi-v7a]="armv7a-linux-androideabi"
+            [x86_64]="x86_64-linux-android"
+            [x86]="i686-linux-android"
+          )
+          for abi in arm64-v8a armeabi-v7a x86_64 x86; do
+            "$toolchain/${TARGETS[$abi]}21-clang" -std=c11 -Wall -Wextra -Werror -O2 \
+              -fPIE -pie -Wl,-z,max-page-size=16384 native/run-as-shell.c -o "bin/$abi/run-as-shell"
+          done
+
       - name: Sync module.prop with packaged version
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -134,7 +165,9 @@ jobs:
           ZIP_NAME: ${{ steps.version.outputs.zip_name }}
         run: |
           for abi in arm64-v8a armeabi-v7a x86_64 x86; do
-            test -x "bin/$abi/syncthing" || { echo "bin/$abi/syncthing is missing"; exit 1; }
+            for binary in syncthing run-as-shell; do
+              test -x "bin/$abi/$binary" || { echo "bin/$abi/$binary is missing"; exit 1; }
+            done
           done
           zip -r9 "$ZIP_NAME" \
             META-INF \

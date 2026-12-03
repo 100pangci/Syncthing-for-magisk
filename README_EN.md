@@ -58,7 +58,7 @@ Sync folders need to be added manually in the Web UI (e.g. `/storage/emulated/0/
 
 ### Privileges
 
-The service uses `/system/bin/setpriv` to switch to Android's `shell` user. It verifies UID and GID 2000 before generating the configuration or starting Syncthing. If the tool is missing or the switch fails, startup stops and the error is recorded in `syncthing.log`.
+The service uses its bundled `run-as-shell` launcher to switch to Android's `shell` user. It verifies UID and GID 2000 before generating the configuration or starting Syncthing. If the tool is missing or the switch fails, startup stops and the error is recorded in `syncthing.log`.
 
 ### DNS Note
 
