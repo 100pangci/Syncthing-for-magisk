@@ -9,11 +9,8 @@ LOG_FILE="$SYNCTHING_HOME/syncthing.log"
 STOP_FLAG="$DATA_DIR/syncthing.stop"
 
 # --- Permissions ---
-# This script (like action.sh and customize.sh) is already executed as root,
-# so no su is needed. We only drop privileges to the unprivileged 'shell'
-# user (uid 2000) with setpriv so Syncthing sees nothing but /sdcard and SD
-# cards. toybox setpriv exists on Android 8+; on older devices we fall back
-# to root (the config directory is shell-owned in every case).
+# This script (like action.sh and customize.sh) is already executed as root.
+# Syncthing must run as Android's shell user (UID/GID 2000).
 # The data directory lives under /data/local, which the shell user can
 # traverse natively -- unlike /data/adb, which is root-only by design and
 # must NOT be weakened just for this module.
@@ -27,14 +24,15 @@ chmod 0770 "$SYNCTHING_HOME"
 # Legacy installs may contain root-owned files from older versions
 chown -R 2000:2000 "$SYNCTHING_HOME" 2>/dev/null
 
-# Run a command as the 'shell' user (uid 2000) where possible
+# Check the effective identity in the same process that execs the command.
 run_as_shell() {
-  if [ -x /system/bin/setpriv ]; then
-    /system/bin/setpriv --reuid 2000 --regid 2000 --clear-groups "$@"
-  else
-    echo "WARNING: setpriv not found; running as root instead of uid 2000"
-    "$@"
-  fi
+  /system/bin/setpriv --reuid 2000 --regid 2000 --clear-groups /system/bin/sh -c '
+    if [ "$(/system/bin/id -u)" != 2000 ] || [ "$(/system/bin/id -g)" != 2000 ]; then
+      echo "Incorrect Syncthing execution identity; expected UID/GID 2000" >&2
+      exit 1
+    fi
+    exec "$@"
+  ' sh "$@"
 }
 
 # Rotate the log if it grew beyond 1 MB, keeping the last 256 KB
@@ -52,6 +50,11 @@ echo "----------------------------------------------------"
 echo "Syncthing service starting at $(date)"
 echo "Module directory: $MODDIR"
 echo "Config directory: $SYNCTHING_HOME"
+
+if ! run_as_shell /system/bin/id -u >/dev/null; then
+  echo "Cannot start Syncthing: /system/bin/setpriv must switch to UID/GID 2000."
+  exit 1
+fi
 
 # Wait until the boot process is complete (bounded, in case the property
 # never fires on an unusual device)

@@ -58,7 +58,7 @@ Syncthing 启动后，你可以在手机上的浏览器中打开 `http://127.0.0
 
 ### 权限说明
 
-Syncthing 以 Android 的 `shell` 用户（uid 2000）运行，因此只能访问内部存储（/sdcard）和 SD 卡，无法读写其他应用的私有数据。Android 8.0 及以上通过 `setpriv` 降权运行；更旧的系统缺少 `setpriv`，会回退为以 root 运行。
+服务通过 `/system/bin/setpriv` 切换到 Android 的 `shell` 用户，并在生成配置和启动 Syncthing 前核对 UID/GID 均为 `2000`。如果工具缺失或降权失败，服务会停止启动，错误原因写入 `syncthing.log`。
 
 ### DNS 说明
 
