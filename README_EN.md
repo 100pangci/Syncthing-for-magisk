@@ -1,8 +1,18 @@
 # Syncthing for Magisk
 
+<a name="project-top"></a>
+
+<p align="center"><img src=".github/readme-banner.svg" width="100%" alt="Android / Magisk — Sync from the first boot"></p>
+
+<p align="center"><strong>English</strong> · <a href="README.md">简体中文</a></p>
+
+<p align="center"><a href="#guide-3">Downloads</a> &nbsp; · &nbsp; <a href="#guide-4">Installation</a> &nbsp; · &nbsp; <a href="#guide-2">Features</a></p>
+
 ## Introduction
 
 This is a Magisk module that allows Syncthing to run continuously as a service in the background on your Android device. After booting, Syncthing will start automatically, with no need to manually open any app.
+
+<a name="guide-2"></a>
 
 ## Features
 
@@ -14,6 +24,8 @@ This is a Magisk module that allows Syncthing to run continuously as a service i
 - **Action Button**: Stop/start Syncthing by tapping the Action button in the Magisk Manager. Stopping takes effect immediately; starting only clears the stop flag and the boot supervisor picks the process up within a few seconds (the supervisor is the only process that ever launches Syncthing, so two instances can never race each other).
 - **Logging**: Runtime logs are saved in the data directory (truncated automatically beyond 1 MB) for easy troubleshooting.
 
+<a name="guide-3"></a>
+
 ## Downloads
 
 - **Test builds (pre-releases)**: Every push/merge to the `main` branch is automatically built and published as a pre-release on the [Releases](../../releases) page, tagged `vx.y.z.0-pre.<build number>`.
@@ -21,6 +33,8 @@ This is a Magisk module that allows Syncthing to run continuously as a service i
 - **Manual builds**: Trigger manually from the [Actions](../../actions) page, optionally pinning a Syncthing version (e.g. `v2.1.3`); leave empty for the latest stable release. Manual runs on `main` are also published as pre-releases.
 
 The module version always has four components: the first three follow the packaged Syncthing kernel, the fourth is the module's own build number (e.g. kernel v2.1.3 -> module v2.1.3.0). The version inside the zip is automatically synced to the packaged kernel. When upgrading from older builds (Syncthing v1.x), Syncthing v2 migrates the configuration and database automatically; the first start may rescan sync folders once.
+
+<a name="guide-4"></a>
 
 ## Installation
 
@@ -65,3 +79,7 @@ The service uses its bundled `run-as-shell` launcher to switch to Android's `she
 Many Android devices lack `/etc/resolv.conf`, which prevents statically-linked Go binaries (including Syncthing) from resolving domain names. Syncthing is a pure-Go static binary whose resolver **hardcodes `/etc/resolv.conf` -- there is no startup option to point it at custom DNS servers** (verified against the official source: none of `serve`'s flags concern DNS). The module therefore has no choice but to ship a `resolv.conf` (8.8.8.8 / 1.1.1.1) that Magisk mounts systemlessly into `/system/etc`.
 
 Note that this file mainly affects static Go binaries that read it; Android's own resolution path (netd/bionic) is unaffected. However, Syncthing's name resolution will not follow system-configured private DNS or VPNs -- if your network blocks both public resolvers, edit the `resolv.conf` shipped in the module.
+
+---
+
+<p align="center"><a href="https://github.com/100pangci">100pangci</a> &nbsp; · &nbsp; <a href="#project-top">↑ Syncthing-for-magisk</a></p>

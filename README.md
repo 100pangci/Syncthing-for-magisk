@@ -1,8 +1,18 @@
 # Syncthing for Magisk
 
+<a name="project-top"></a>
+
+<p align="center"><img src=".github/readme-banner.svg" width="100%" alt="Android / Magisk — Sync from the first boot"></p>
+
+<p align="center"><a href="README_EN.md">English</a> · <strong>简体中文</strong></p>
+
+<p align="center"><a href="#guide-3">下载</a> &nbsp; · &nbsp; <a href="#guide-4">如何安装</a> &nbsp; · &nbsp; <a href="#guide-2">特性</a></p>
+
 ## 简介
 
 这是一个 Magisk 模块，它允许 Syncthing 在你的安卓设备上作为一个系统服务在后台持续运行。开机后，Syncthing 将自动启动，无需手动打开任何应用。
+
+<a name="guide-2"></a>
 
 ## 特性
 
@@ -14,6 +24,8 @@
 - **Action 开关**: 在 Magisk Manager 中点按 Action 按钮即可停止/启动 Syncthing。停止立即生效；启动只是清除停止标记，由开机常驻的监督进程在数秒内拉起（监督进程是唯一的启动者，可避免双实例冲突）。
 - **日志记录**: 运行日志被保存在数据目录中（超过 1 MB 自动截断），方便排查问题。
 
+<a name="guide-3"></a>
+
 ## 下载
 
 - **测试版（pre-release）**: 每次推送/合并到 `main` 分支，GitHub Actions 会自动构建并发布为 pre-release，可在 [Releases](../../releases) 页面获取，标签格式为 `vx.y.z.0-pre.构建号`。
@@ -21,6 +33,8 @@
 - **手动构建**: 在 [Actions](../../actions) 页面手动触发，可指定 Syncthing 版本（如 `v2.1.3`）；留空则使用最新正式版。在 `main` 上触发同样会发布 pre-release。
 
 模块版本号固定为四段：前三段跟随所打包的 Syncthing 内核版本，第四位是模块自身的修订号（例如内核 v2.1.3 → 模块 v2.1.3.0）。zip 内的模块版本号会自动同步为实际打包的内核版本。从旧版本（Syncthing v1.x）升级时，Syncthing v2 会自动迁移配置和数据库，首次启动可能需要重新扫描一遍同步文件夹。
+
+<a name="guide-4"></a>
 
 ## 如何安装
 
@@ -65,3 +79,7 @@ Syncthing 启动后，你可以在手机上的浏览器中打开 `http://127.0.0
 许多 Android 设备上不存在 `/etc/resolv.conf`，这会导致静态编译的 Go 程序（包括 Syncthing）无法解析域名。Syncthing 是纯 Go 静态二进制，解析器**硬编码读取 `/etc/resolv.conf`，没有提供自定义 DNS 服务器的启动参数**（已核对官方源码，serve 的启动选项里没有任何 DNS 相关开关）。因此模块只能通过 Magisk 无损挂载一份 `resolv.conf`（8.8.8.8 / 1.1.1.1）到 `/system/etc` 来解决。
 
 请注意：这份文件主要影响读取它的静态 Go 程序，Android 系统自身的解析流程走 netd/bionic，不受影响；但 Syncthing 的域名解析不会跟随系统配置的私有 DNS/VPN，若所在网络封锁了这两个公共 DNS，可能需要自行修改模块内的 `resolv.conf`。
+
+---
+
+<p align="center"><a href="https://github.com/100pangci">100pangci</a> &nbsp; · &nbsp; <a href="#project-top">↑ Syncthing-for-magisk</a></p>
