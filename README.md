@@ -18,19 +18,19 @@
 
 - **开机自启**: 设备启动后，Syncthing 服务会自动在后台运行。
 - **崩溃自动拉起**: 内置监督循环，进程意外退出后会自动重启（通过 Action 按钮停止的除外）。
-- **自动跟随最新内核**: 构建时由 GitHub Actions 自动下载最新**正式版**（release，不含 rc 预发布）Syncthing 打进 zip，仓库中不保存二进制；模块版本号自动与所打包的内核版本一致。
+- **内核更新**：默认构建从 Syncthing 正式版中选取最新版。服务以 `--no-upgrade` 启动，已安装的设备需要更新模块并重启才能切换内核。
 - **多架构支持**: 一个 zip 内含 arm64-v8a、armeabi-v7a、x86_64、x86 四种二进制，安装时按设备实际 ABI 自动选用，不支持的架构会中止安装。
 - **独立身份**: 首次启动时自动为你的设备生成唯一的设备 ID、证书和 API key，模块内不预置任何配置。
-- **Action 开关**: 在 Magisk Manager 中点按 Action 按钮即可停止/启动 Syncthing。停止立即生效；启动只是清除停止标记，由开机常驻的监督进程在数秒内拉起（监督进程是唯一的启动者，可避免双实例冲突）。
-- **日志记录**: 运行日志被保存在数据目录中（超过 1 MB 自动截断），方便排查问题。
+- **Action 开关**: 在 Magisk Manager 中点按 Action 按钮即可停止/启动 Syncthing。停止时只处理本模块的进程，最多等待 10 秒后强制结束。重新启动时按钮清除停止标记，由常驻的监督进程在下一轮检查时拉起（轮询间隔 5 秒）。
+- **日志记录**: 运行日志被保存在数据目录中（每次 `service.sh` 启动时若超过 1 MiB，仅保留最后 256 KiB），方便排查问题。
 
 <a name="guide-3"></a>
 
 ## 下载
 
-- **测试版（pre-release）**: 每次推送/合并到 `main` 分支，GitHub Actions 会自动构建并发布为 pre-release，可在 [Releases](../../releases) 页面获取，标签格式为 `vx.y.z.0-pre.构建号`。
-- **正式版**: 推送 `v*` 格式的标签会自动创建正式 Release，并附带模块 zip 与 sha256 校验文件。
-- **手动构建**: 在 [Actions](../../actions) 页面手动触发，可指定 Syncthing 版本（如 `v2.1.3`）；留空则使用最新正式版。在 `main` 上触发同样会发布 pre-release。
+- **测试版（pre-release）**: 每次推送/合并到 `main` 分支，GitHub Actions 会自动构建并发布为 pre-release，可在 [Releases](https://github.com/100pangci/Syncthing-for-magisk/releases) 页面获取，标签格式为 `vx.y.z.0-pre.构建号`。
+- **正式版**：推送标签时，[构建工作流](.github/workflows/build.yml) 会按原标签查找 Syncthing 的上游 Release。以 `v2.1.3` 为例，构建成功后该标签下会附上 `Syncthing-for-Magisk-v2.1.3.0.zip` 和 `.sha256`。直接推送四段模块版本而上游没有对应标签时，构建会失败。
+- **手动构建**: 在 [Actions](https://github.com/100pangci/Syncthing-for-magisk/actions) 页面手动触发，可指定 Syncthing 版本（如 `v2.1.3`）；留空则使用最新正式版。手动指定时允许选择上游预发布版。在 `main` 上触发会发布 pre-release，其他普通分支仅上传 Actions 构件。
 
 模块版本号固定为四段：前三段跟随所打包的 Syncthing 内核版本，第四位是模块自身的修订号（例如内核 v2.1.3 → 模块 v2.1.3.0）。zip 内的模块版本号会自动同步为实际打包的内核版本。从旧版本（Syncthing v1.x）升级时，Syncthing v2 会自动迁移配置和数据库，首次启动可能需要重新扫描一遍同步文件夹。
 
@@ -38,19 +38,19 @@
 
 ## 如何安装
 
-1.  下载最新的 `zip` 格式模块文件。
+1.  下载发布附件中的 `Syncthing-for-Magisk-v<version>.zip`。GitHub 自动生成的源码压缩包缺少构建时加入的二进制文件，无法安装。
 2.  打开 Magisk Manager。
 3.  进入 `模块` -> `从本地安装`。
 4.  选择你下载的 `zip` 文件。
 5.  安装完成后，重启你的设备。
 
-从旧版本升级时，安装脚本会自动把配置从旧的模块目录迁移到新的数据目录，并清理旧版本配置中的遗留问题。
+升级前请备份配置目录。如果新目录还没有 `config.xml`，[安装脚本](customize.sh) 将依次检查 `/data/adb/modules/syncthing-for-magisk/config` 和 `/data/adb/syncthing-for-magisk/config`，从第一个含有 `config.xml` 的目录复制数据。
 
 ## 如何配置和使用
 
 ### 访问 Syncthing Web UI
 
-Syncthing 启动后，你可以在手机上的浏览器中打开 `http://127.0.0.1:8384` 来访问其 Web 管理界面。
+[开机脚本](service.sh) 会等待系统完成启动（最长 180 秒），再等 15 秒后继续。首次启动还要生成配置。Syncthing 启动后，你可以在手机上的浏览器中打开 `http://127.0.0.1:8384` 来访问其 Web 管理界面。
 
 **首次使用后请立即在 WebUI 中设置 GUI 用户名和密码**（操作 -> 设置 -> GUI），否则设备上拥有网络权限的任何应用都可能通过 localhost 访问管理界面。
 
