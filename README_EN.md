@@ -28,9 +28,9 @@ This is a Magisk module that allows Syncthing to run continuously as a service i
 
 ## Downloads
 
-- **Test builds (pre-releases)**: Every push/merge to the `main` branch is automatically built and published as a pre-release on the [Releases](../../releases) page, tagged `vx.y.z.0-pre.<build number>`.
+- **Test builds (pre-releases)**: Every push/merge to the `main` branch is automatically built and published as a pre-release on the [Releases](https://github.com/100pangci/Syncthing-for-magisk/releases) page, tagged `vx.y.z.0-pre.<build number>`.
 - **Stable releases**: For a tag push, the [build workflow](.github/workflows/build.yml) looks up the exact same tag in the upstream Syncthing releases. A successful build for `v2.1.3` attaches `Syncthing-for-Magisk-v2.1.3.0.zip` and its `.sha256` file to that tag. A four-part module tag with no matching upstream release will fail the build.
-- **Manual builds**: Trigger manually from the [Actions](../../actions) page, optionally pinning a Syncthing version (e.g. `v2.1.3`); leave empty for the latest stable release. An explicit version can select an upstream pre-release. Runs on `main` publish pre-releases. Other branches only upload Actions artifacts.
+- **Manual builds**: Trigger manually from the [Actions](https://github.com/100pangci/Syncthing-for-magisk/actions) page, optionally pinning a Syncthing version (e.g. `v2.1.3`); leave empty for the latest stable release. An explicit version can select an upstream pre-release. Runs on `main` publish pre-releases. Other branches only upload Actions artifacts.
 
 The module version always has four components: the first three follow the packaged Syncthing kernel, the fourth is the module's own build number (e.g. kernel v2.1.3 -> module v2.1.3.0). The version inside the zip is automatically synced to the packaged kernel. When upgrading from older builds (Syncthing v1.x), Syncthing v2 migrates the configuration and database automatically; the first start may rescan sync folders once.
 
@@ -38,7 +38,7 @@ The module version always has four components: the first three follow the packag
 
 ## Installation
 
-1.  Download the `Syncthing-for-Magisk-v….zip` release asset. GitHub’s source archive lacks the binaries added during the build.
+1.  Download the `Syncthing-for-Magisk-v<version>.zip` release asset. GitHub’s source archive lacks the binaries added during the build.
 2.  Open the Magisk app.
 3.  Go to `Modules` -> `Install from storage`.
 4.  Select the `zip` file you downloaded.

@@ -28,9 +28,9 @@
 
 ## 下载
 
-- **测试版（pre-release）**: 每次推送/合并到 `main` 分支，GitHub Actions 会自动构建并发布为 pre-release，可在 [Releases](../../releases) 页面获取，标签格式为 `vx.y.z.0-pre.构建号`。
+- **测试版（pre-release）**: 每次推送/合并到 `main` 分支，GitHub Actions 会自动构建并发布为 pre-release，可在 [Releases](https://github.com/100pangci/Syncthing-for-magisk/releases) 页面获取，标签格式为 `vx.y.z.0-pre.构建号`。
 - **正式版**：推送标签时，[构建工作流](.github/workflows/build.yml) 会按原标签查找 Syncthing 的上游 Release。以 `v2.1.3` 为例，构建成功后该标签下会附上 `Syncthing-for-Magisk-v2.1.3.0.zip` 和 `.sha256`。直接推送四段模块版本而上游没有对应标签时，构建会失败。
-- **手动构建**: 在 [Actions](../../actions) 页面手动触发，可指定 Syncthing 版本（如 `v2.1.3`）；留空则使用最新正式版。手动指定时允许选择上游预发布版。在 `main` 上触发会发布 pre-release，其他普通分支仅上传 Actions 构件。
+- **手动构建**: 在 [Actions](https://github.com/100pangci/Syncthing-for-magisk/actions) 页面手动触发，可指定 Syncthing 版本（如 `v2.1.3`）；留空则使用最新正式版。手动指定时允许选择上游预发布版。在 `main` 上触发会发布 pre-release，其他普通分支仅上传 Actions 构件。
 
 模块版本号固定为四段：前三段跟随所打包的 Syncthing 内核版本，第四位是模块自身的修订号（例如内核 v2.1.3 → 模块 v2.1.3.0）。zip 内的模块版本号会自动同步为实际打包的内核版本。从旧版本（Syncthing v1.x）升级时，Syncthing v2 会自动迁移配置和数据库，首次启动可能需要重新扫描一遍同步文件夹。
 
@@ -38,7 +38,7 @@
 
 ## 如何安装
 
-1.  下载发布附件中的 `Syncthing-for-Magisk-v….zip`。GitHub 自动生成的源码压缩包缺少构建时加入的二进制文件，无法安装。
+1.  下载发布附件中的 `Syncthing-for-Magisk-v<version>.zip`。GitHub 自动生成的源码压缩包缺少构建时加入的二进制文件，无法安装。
 2.  打开 Magisk Manager。
 3.  进入 `模块` -> `从本地安装`。
 4.  选择你下载的 `zip` 文件。
